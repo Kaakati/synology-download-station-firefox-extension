@@ -329,6 +329,14 @@ async function sendWithRetry(action, retries = 3, delayMs = 100) {
     // Load all persisted state before touching the UI
     await Promise.all([loadSettings(), loadFilterState()]);
 
+    // Don't attempt any connection if credentials aren't set
+    if (!usernameEl.value.trim() || !passwordEl.value) {
+      setStatus('error', 'Set credentials to connect');
+      taskListEl.innerHTML =
+        '<p class="text-synergy-muted text-xs text-center py-2">No tasks yet.</p>';
+      return;
+    }
+
     // Ask background if it already has a live session (instant memory check).
     // Uses retry so a suspended event page has time to wake up.
     try {

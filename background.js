@@ -109,6 +109,9 @@ async function discoverApiPaths(protocol, host, port) {
  */
 async function login(settings) {
   const { protocol, host, port, username, password } = settings;
+  if (!username || !password) {
+    throw new Error('Credentials not configured');
+  }
   const apis = await discoverApiPaths(protocol, host, port);
   const base = buildBaseUrl(protocol, host, port);
 
