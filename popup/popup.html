@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Download Station</title>
+  <style>
+    /* Critical inline CSS — guarantees Firefox sees a sized popup on the
+       very first frame, before the external stylesheet finishes loading.
+       Without this the body starts at 0×0 and Firefox auto-closes the popup. */
+    body { width: 640px; min-height: 200px; background: #1e1e2e; margin: 0; }
+  </style>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body class="w-[640px] bg-synergy-bg text-synergy-text text-[13px] font-sans leading-snug">
+<div class="p-3 flex flex-col gap-3 relative">
+
+  <!-- Loading overlay — visible until JS init completes -->
+  <div id="loadingOverlay" class="absolute inset-0 bg-synergy-bg flex flex-col items-center justify-center gap-2 z-50">
+    <div class="w-6 h-6 rounded-full border-2 border-synergy-accent border-t-transparent animate-spin"></div>
+    <span class="text-[11px] text-synergy-muted">Loading…</span>
+  </div>
+
+  <!-- Header -->
+  <header class="flex items-center gap-2 pb-2.5 border-b border-synergy-border">
+    <img src="../icons/icon-48.png" alt="" class="w-6 h-6" />
+    <h1 class="text-[15px] font-semibold tracking-wide text-synergy-accent">Download Station</h1>
+  </header>
+
+  <!-- Status bar -->
+  <div class="flex items-center gap-2 bg-synergy-surface border border-synergy-border rounded-md px-2.5 py-1.5">
+    <span id="statusDot" class="w-2 h-2 rounded-full dot-checking shrink-0"></span>
+    <span id="statusText" class="flex-1 text-synergy-muted text-xs">Connecting…</span>
+    <button id="btnTest" class="syn-btn-sm">Test</button>
+  </div>
+
+  <!-- Accordion: Connection + Options -->
+  <div class="bg-synergy-surface border border-synergy-border rounded-md overflow-hidden divide-y divide-synergy-border">
+
+    <!-- Connection panel (open by default) -->
+    <details class="group/conn">
+      <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none hover:bg-white/[.03]">
+        <h2 class="syn-section-title">Connection</h2>
+        <svg class="w-3.5 h-3.5 shrink-0 text-synergy-muted transition-transform duration-200 group-open/conn:rotate-180"
+             viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </summary>
+      <div class="px-3 pt-1 pb-3 flex flex-col gap-2.5 border-t border-synergy-border">
+
+        <!-- Protocol / Host / Port -->
+        <div class="flex items-end gap-1.5">
+          <div class="flex flex-col gap-1">
+            <label for="protocol" class="syn-label">Protocol</label>
+            <select id="protocol" class="syn-select">
+              <option value="https">HTTPS</option>
+              <option value="http">HTTP</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1 flex-1 min-w-0">
+            <label for="host" class="syn-label">Host</label>
+            <input type="text" id="host" placeholder="10.1.10.189" class="syn-input" />
+          </div>
+          <div class="flex flex-col gap-1 w-[72px]">
+            <label for="port" class="syn-label">Port</label>
+            <input type="number" id="port" placeholder="5001" min="1" max="65535" class="syn-input" />
+          </div>
+        </div>
+
+        <!-- Credentials (nested collapsible) -->
+        <details class="group border border-synergy-border rounded overflow-hidden">
+          <summary class="flex items-center justify-between px-2 py-1.5 syn-section-title hover:text-synergy-text cursor-pointer">
+            <span>Credentials</span>
+            <svg class="w-3.5 h-3.5 shrink-0 text-synergy-muted transition-transform duration-200 group-open:rotate-180"
+                 viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </summary>
+          <div class="flex flex-col gap-2.5 p-2 border-t border-synergy-border">
+            <div class="flex flex-col gap-1">
+              <label for="username" class="syn-label">Username</label>
+              <input type="text" id="username" placeholder="admin"
+                     autocomplete="username" class="syn-input" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="password" class="syn-label">Password</label>
+              <input type="password" id="password"
+                     autocomplete="current-password" class="syn-input" />
+            </div>
+          </div>
+        </details>
+
+        <button id="btnSave" class="syn-btn-primary">Save Settings</button>
+      </div>
+    </details>
+
+    <!-- Options panel -->
+    <details class="group/opts">
+      <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none hover:bg-white/[.03]">
+        <h2 class="syn-section-title">Options</h2>
+        <svg class="w-3.5 h-3.5 shrink-0 text-synergy-muted transition-transform duration-200 group-open/opts:rotate-180"
+             viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </summary>
+      <div class="px-3 pt-1 pb-3 flex flex-col gap-2.5 border-t border-synergy-border">
+        <label class="flex items-center gap-2 cursor-pointer select-none text-synergy-text">
+          <input type="checkbox" id="autoCaptureMagnets"
+                 class="w-3.5 h-3.5 shrink-0 accent-synergy-accent" />
+          Auto-capture magnet links
+        </label>
+        <div class="flex flex-col gap-1">
+          <label for="defaultDestination" class="syn-label">Default destination</label>
+          <input type="text" id="defaultDestination"
+                 placeholder="/downloads (optional)" class="syn-input" />
+        </div>
+      </div>
+    </details>
+
+  </div>
+
+  <!-- Recent Tasks -->
+  <section class="syn-section">
+    <div class="flex items-center gap-2">
+      <h2 class="syn-section-title flex-1">Recent Tasks</h2>
+
+      <!-- Filter toggles -->
+      <label class="cursor-pointer select-none">
+        <input type="checkbox" id="hideFinished" class="peer sr-only" />
+        <span class="text-[10px] px-1.5 py-0.5 rounded border border-synergy-border text-synergy-muted transition-colors peer-checked:bg-synergy-accent peer-checked:text-white peer-checked:border-synergy-accent">
+          Finished
+        </span>
+      </label>
+      <label class="cursor-pointer select-none">
+        <input type="checkbox" id="hidePaused" class="peer sr-only" />
+        <span class="text-[10px] px-1.5 py-0.5 rounded border border-synergy-border text-synergy-muted transition-colors peer-checked:bg-synergy-accent peer-checked:text-white peer-checked:border-synergy-accent">
+          Paused
+        </span>
+      </label>
+
+      <button id="btnClear" class="syn-btn-sm">Clear</button>
+      <button id="btnRefresh" class="syn-btn-sm">Refresh</button>
+    </div>
+    <div id="taskList"
+         class="flex flex-col gap-1.5 max-h-64 overflow-y-auto
+                [&::-webkit-scrollbar]:w-1
+                [&::-webkit-scrollbar-thumb]:bg-synergy-border
+                [&::-webkit-scrollbar-thumb]:rounded-full">
+      <p class="text-synergy-muted text-xs text-center py-2">Connecting…</p>
+    </div>
+  </section>
+
+</div>
+<script src="popup.js"></script>
+</body>
+</html>

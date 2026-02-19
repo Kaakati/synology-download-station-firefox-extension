@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Outfit — self-hosted (variable font, covers weights 300–700) */
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('../fonts/outfit-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+                 U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+                 U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+                 U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('../fonts/outfit-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+                 U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+                 U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+                 U+FEFF, U+FFFD;
+}
+
+/* Remove native <summary> disclosure triangle */
+summary             { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::marker     { display: none; }
+
+@layer components {
+  .syn-label { @apply text-[11px] text-synergy-muted font-medium; }
+
+  .syn-input {
+    @apply w-full bg-synergy-bg border border-synergy-border rounded
+           text-synergy-text text-[13px] px-2 py-[5px]
+           outline-none focus:border-synergy-accent transition-colors;
+  }
+
+  .syn-select {
+    @apply bg-synergy-bg border border-synergy-border rounded
+           text-synergy-text text-[13px] px-1.5 py-[5px]
+           outline-none focus:border-synergy-accent cursor-pointer transition-colors;
+  }
+
+  .syn-btn {
+    @apply bg-synergy-border text-synergy-text border-none rounded
+           text-xs font-medium px-2.5 py-1.5
+           hover:bg-synergy-accent hover:text-white
+           cursor-pointer transition-colors;
+  }
+
+  .syn-btn-sm {
+    @apply bg-synergy-border text-synergy-text border-none rounded
+           text-[11px] font-medium px-2 py-0.5
+           hover:bg-synergy-accent hover:text-white
+           cursor-pointer transition-colors;
+  }
+
+  .syn-icon-btn {
+    @apply flex items-center justify-center shrink-0
+           w-5 h-5 rounded
+           text-synergy-muted border-none bg-transparent
+           hover:bg-synergy-border hover:text-synergy-text
+           cursor-pointer transition-colors
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .syn-btn-primary {
+    @apply w-full bg-synergy-accent text-white border-none rounded
+           text-xs font-medium py-[7px]
+           hover:bg-synergy-accent-dk
+           cursor-pointer transition-colors;
+  }
+
+  .syn-section {
+    @apply bg-synergy-surface border border-synergy-border rounded-md p-2.5 flex flex-col gap-2.5;
+  }
+
+  .syn-section-title {
+    @apply text-[11px] font-semibold uppercase tracking-widest text-synergy-muted;
+  }
+
+  /* Task status badges — applied dynamically from popup.js */
+  .badge-downloading { @apply text-[10px] font-bold uppercase tracking-wide px-1.5 py-px rounded-sm whitespace-nowrap bg-[rgba(124,106,247,0.2)] text-synergy-accent; }
+  .badge-finished    { @apply text-[10px] font-bold uppercase tracking-wide px-1.5 py-px rounded-sm whitespace-nowrap bg-[rgba(166,227,161,0.2)] text-synergy-success; }
+  .badge-paused      { @apply text-[10px] font-bold uppercase tracking-wide px-1.5 py-px rounded-sm whitespace-nowrap bg-[rgba(108,112,134,0.2)] text-synergy-muted; }
+  .badge-error       { @apply text-[10px] font-bold uppercase tracking-wide px-1.5 py-px rounded-sm whitespace-nowrap bg-[rgba(243,139,168,0.2)] text-synergy-error; }
+  .badge-waiting     { @apply text-[10px] font-bold uppercase tracking-wide px-1.5 py-px rounded-sm whitespace-nowrap bg-[rgba(250,179,135,0.2)] text-synergy-warning; }
+}
+
+@layer utilities {
+  /* Status dot states — toggled by popup.js */
+  .dot-connected { @apply bg-synergy-success; }
+  .dot-error     { @apply bg-synergy-error; }
+  .dot-checking  { @apply bg-synergy-warning; animation: synergy-pulse 1s ease-in-out infinite; }
+
+  /* Progress bar fill when task is done */
+  .bar-done { @apply bg-synergy-success; }
+}
+
+@keyframes synergy-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
+}
